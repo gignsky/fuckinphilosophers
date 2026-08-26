@@ -1,0 +1,10 @@
+# Dependencies and build output -- never committed
+node_modules/
+dist/
+.astro/
+
+# Nix build symlink
+result
+
+# Local Claude Code settings (machine-specific)
+.claude/settings.local.json

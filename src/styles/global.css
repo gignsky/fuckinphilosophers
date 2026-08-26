@@ -1,0 +1,285 @@
+/* Fuckin' Philosophers -- hand-written CSS, no framework (house rule from
+   the council/kottonmouth pattern). The aesthetic is the paper itself:
+   warm paper ground, dark ink, an oxblood accent, one serif family. */
+
+:root {
+  --paper: #f5f0e6;
+  --paper-raised: #efe8da;
+  --ink: #26221c;
+  --ink-muted: #6e6353;
+  --accent: #7c2d2a;
+  --rule: #d9cfbc;
+
+  --font-serif: 'EB Garamond', Georgia, 'Times New Roman', serif;
+
+  --measure: 42rem;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-serif);
+  font-size: 1.125rem;
+  line-height: 1.65;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+h1,
+h2,
+h3 {
+  font-weight: 600;
+  line-height: 1.15;
+  margin: 0 0 0.5em;
+}
+
+h1 {
+  font-size: clamp(2rem, 6vw, 3.25rem);
+}
+
+h2 {
+  font-size: clamp(1.4rem, 3.5vw, 1.9rem);
+}
+
+a {
+  color: var(--accent);
+  text-underline-offset: 0.2em;
+}
+
+a:hover {
+  color: var(--ink);
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* --- Layout chrome --- */
+
+.site-header {
+  padding: 1.25rem 1.5rem;
+  border-bottom: 1px solid var(--rule);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+}
+
+.wordmark {
+  font-size: 1.35rem;
+  font-weight: 600;
+  font-style: italic;
+  color: var(--ink);
+  text-decoration: none;
+  letter-spacing: 0.01em;
+}
+
+.wordmark:hover {
+  color: var(--accent);
+}
+
+.site-nav {
+  display: flex;
+  gap: 1.25rem;
+}
+
+.site-nav a {
+  color: var(--ink-muted);
+  text-decoration: none;
+  text-transform: uppercase;
+  font-size: 0.8rem;
+  letter-spacing: 0.12em;
+}
+
+.site-nav a:hover,
+.site-nav a[aria-current='page'] {
+  color: var(--accent);
+}
+
+main {
+  flex: 1;
+  width: 100%;
+  max-width: var(--measure);
+  margin: 0 auto;
+  padding: 2.5rem 1.5rem 4rem;
+}
+
+.site-footer {
+  border-top: 1px solid var(--rule);
+  padding: 1rem 1.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+  font-size: 0.85rem;
+  color: var(--ink-muted);
+}
+
+/* --- Index: the paper catalogue --- */
+
+.masthead {
+  margin-bottom: 3rem;
+}
+
+.masthead p {
+  color: var(--ink-muted);
+  font-style: italic;
+  max-width: 34rem;
+}
+
+.paper-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.paper-list li {
+  border-top: 1px solid var(--rule);
+  padding: 1.5rem 0;
+}
+
+.paper-list li:last-child {
+  border-bottom: 1px solid var(--rule);
+}
+
+.paper-title {
+  font-size: 1.4rem;
+  font-weight: 600;
+}
+
+.paper-title a {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.paper-title a:hover {
+  color: var(--accent);
+}
+
+.paper-meta {
+  color: var(--ink-muted);
+  font-size: 0.95rem;
+  margin: 0.25rem 0 0.5rem;
+}
+
+.paper-links {
+  font-size: 0.95rem;
+}
+
+/* --- The paper page --- */
+
+/* The 10% block: name, course, section -- mirrors the LaTeX header. */
+.paper-byline {
+  font-size: 1rem;
+  line-height: 1.5;
+  margin-bottom: 2rem;
+}
+
+.paper-page h1 {
+  text-align: center;
+  font-size: clamp(1.6rem, 4.5vw, 2.25rem);
+  margin-bottom: 2rem;
+}
+
+.paper-body p {
+  margin: 0 0 1.1em;
+  text-align: justify;
+  hyphens: auto;
+}
+
+/* The proposition definitions ahead of the derivation. */
+.propositions {
+  margin: 2rem auto;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+
+.propositions td {
+  padding: 0.1rem 0.4rem;
+  vertical-align: baseline;
+}
+
+.propositions td:first-child {
+  text-align: right;
+  font-style: italic;
+  white-space: nowrap;
+}
+
+/* The numbered derivation: step on the left, justification flushed right,
+   matching the LaTeX \by{} macro. */
+.derivation {
+  list-style: none;
+  counter-reset: step;
+  margin: 2rem 0;
+  padding: 0;
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.derivation li {
+  counter-increment: step;
+  display: flex;
+  align-items: baseline;
+  gap: 1em;
+  padding: 0.1rem 0;
+}
+
+.derivation li::before {
+  content: counter(step) '.';
+  min-width: 2.2em;
+  text-align: right;
+  color: var(--ink-muted);
+}
+
+.derivation .step {
+  font-style: italic;
+}
+
+.derivation .by {
+  margin-left: auto;
+  text-align: right;
+  font-size: 0.85rem;
+  color: var(--ink-muted);
+}
+
+.section-break {
+  text-align: center;
+  letter-spacing: 0.75em;
+  margin: 2.5rem 0;
+  color: var(--ink-muted);
+}
+
+/* Downloads box at the foot of a paper. */
+.paper-downloads {
+  margin-top: 3rem;
+  padding: 1rem 1.25rem;
+  background: var(--paper-raised);
+  border: 1px solid var(--rule);
+  font-size: 0.95rem;
+}
+
+.paper-downloads p {
+  margin: 0.25rem 0;
+}

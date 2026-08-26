@@ -1,0 +1,232 @@
+---
+// HTML rendering of papers/moral-relativism-part-i.tex (the LaTeX source of
+// record, kept out of public/ because its comments carry the assignment
+// prompt). The typeset original is public/papers/moral-relativism-part-i.pdf;
+// this page mirrors its visible content — prose, propositions, and the
+// numbered derivation with the \by{} justifications flushed right.
+import Base from '../../layouts/Base.astro';
+
+// One entry per \item in the LaTeX derivation environment, in order; step
+// numbers come from the CSS counter, exactly as enumerate generates them.
+const derivation = [
+  { step: '¬J ⟹ R', by: 'premise' },
+  { step: '¬J', by: 'premise' },
+  { step: '∴ R', by: '1, 2' },
+  { step: 'R ⟹ C', by: 'premise' },
+  { step: 'R', by: '3' },
+  { step: '∴ C', by: '4, 5' },
+  { step: 'C ⟹ I', by: 'premise' },
+  { step: 'C', by: '6' },
+  { step: '∴ I', by: '7, 8' },
+  { step: 'I ⟹ A', by: 'premise' },
+  { step: 'I', by: '9' },
+  { step: '∴ A', by: '10, 11' },
+  { step: 'A ⟹ ¬K', by: 'premise' },
+  { step: 'A', by: '12' },
+  { step: '∴ ¬K', by: '14, 13' },
+  { step: 'G ⟹ K', by: 'premise' },
+  { step: 'G', by: 'premise' },
+  { step: '∴ K  ⊥', by: '16, 17; contradicts 15' },
+  { step: 'K ⟹ ¬A', by: 'premise' },
+  { step: 'K', by: '18' },
+  { step: '∴ ¬A', by: '19, 20' },
+  { step: '¬A ⟹ ¬I', by: 'premise' },
+  { step: '¬A', by: '21' },
+  { step: '∴ ¬I  ⊥', by: '22, 23; contradicts 11' },
+  { step: '¬I ⟹ ¬C', by: 'premise' },
+  { step: '¬I  ⊥', by: '24; contradicts 9' },
+  { step: '∴ ¬C', by: '25, 26; contradicts 6' },
+  { step: '¬C ⟹ ¬R', by: 'premise' },
+  { step: '¬C  ⊥', by: '27; contradicts 6' },
+  { step: '∴ ¬R  ⊥', by: '28, 29; contradicts 3' },
+  { step: '¬R ⟹ J', by: 'premise' },
+  { step: '¬R  ⊥', by: '30; contradicts 3' },
+  { step: '∴ J  ⊥', by: '31, 32; contradicts 2' },
+];
+
+const propositions = [
+  ['J', 'the universe was created with judgement'],
+  ['R', 'the universe is inherently random'],
+  ['C', 'all that exists—within the universe—is explained by infinite chance'],
+  ['I', 'the universe is an infinite system'],
+  ['A', 'all things are infinite in an infinite system'],
+  ['K', 'a constant can exist in an infinite system'],
+  ['G', 'the gravitational constant exists in the universe'],
+];
+---
+
+<Base
+  title="Moral Relativism: Part I"
+  description="An essay on moral relativism, moral absolutes, and why chaos requires judgement. Maxwell Rupp, PHI 240 — Introduction to Ethics."
+>
+  <article class="paper-page">
+    <div class="paper-byline">
+      Maxwell Rupp<br />
+      PHI 240 — Introduction to Ethics, Section <em>B201</em><br />
+      Professor <em>Dr. Jared Oliphint</em><br />
+      August 22, 2026
+    </div>
+
+    <h1>Moral Relativism: <em>Part I</em></h1>
+
+    <div class="paper-body">
+      <p>
+        Throughout millennia, humanity has struggled with the question of
+        <em>Good</em>; specifically, what makes the difference between
+        <em>good</em> and <em>Good</em>. Oh, what weight a single capital
+        letter can convey. It is the difference between <em>providence</em>
+        and <em>Providence</em>; the latter holding a divinity that the former
+        lacks. This dialogue, internal to the mind of man, of
+        &lsquo;good or not&rsquo; is at the very heart of one&rsquo;s
+        <em>Ethos</em> throughout their life. It certainly has been at the
+        heart of mine.
+      </p>
+
+      <p>
+        If the answer to the question of what makes a <em>Good Man</em> is the
+        same for all men, then a universal&mdash;or rather,
+        <em>eternal</em>&mdash;standard of morality exists. If, however, as
+        the old adage goes: <em>&lsquo;context matters&rsquo;</em>, then the
+        standard of morality relies on the totality of one&rsquo;s situation,
+        surroundings, and experiences within the wider world. In my
+        understanding, the position that context indeed endures in the matter
+        of morality could be best called: <strong>Moral Relativism</strong>.
+      </p>
+
+      <p>
+        Throughout my life <em>faith</em> has been of little concern to me.
+        The belief that morality is subject to context has been a
+        <em>rule of thumb</em>&mdash;or guiding principle that is true most of
+        the time, but not to be followed blindly&mdash;to which I have
+        subscribed. However, within one sentence, I have contradicted myself
+        in saying: that I <em>believe</em> in morals relative to context; for
+        <em>belief</em> can be said to be synonymous with <em>faith</em>. In
+        recent years, I have come to the <em>Revelation</em> that all people
+        require <em>faith</em>&mdash;be it religious, societal, or personal
+        <em>hopes</em> as to the truth in axioms, upon which they build their
+        personal ideology (of which morality is a subset).
+      </p>
+
+      <p>
+        For much of my life, I have had little use for
+        <em>religious faith</em> and based my personal moral compass on the
+        axioms of <em>logos</em> that I could myself intuit. This perspective
+        allowed for a great deal of flexibility&mdash;helped by the context of
+        different situations&mdash;allowing me to see how one act could be
+        <em>Good</em> for one person, or group of people, but not
+        <em>Good</em> for others. Moreover, throughout my recent years I have
+        found myself asking questions of the world that I cannot reason
+        answers to, such as: is the universe truly the spawn of random chaos?
+      </p>
+
+      <p>
+        Starting from a position which lacked <em>religious faith</em> I began
+        to consider the chaotic nature of the universe which we are in. Upon
+        said considerations <em>(found below)</em>, I have come to a strange
+        conclusion: <em>chaos requires judgement</em>.
+      </p>
+
+      <p>Let the following propositions be defined:</p>
+
+      <table class="propositions">
+        <tbody>
+          {propositions.map(([letter, meaning]) => (
+            <tr>
+              <td>{letter}&nbsp;&nbsp;:=</td>
+              <td>{meaning}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+
+      <p>
+        From these premises my reasoning proceeds, each conclusion following
+        by <em>modus ponens</em>:
+      </p>
+
+      <ol class="derivation">
+        {derivation.map(({ step, by }) => (
+          <li>
+            <span class="step">{step}</span>
+            <span class="by">{by}</span>
+          </li>
+        ))}
+      </ol>
+
+      <p class="section-break" aria-hidden="true">* * *</p>
+
+      <p>
+        The above chain of logic is an example of
+        <em>reductio ad absurdum</em>, wherein if all the premises contained
+        are found to be sound, then the initial premise that the universe was
+        created with a lack of <em>judgement</em>: is false by deduction. This
+        logical chain leads me to the belief that the universe was created
+        with <em>judgement</em> and lacks randomness, or rather, is not
+        entirely random. Obviously, I found this to be quite a shock; that my
+        own ability to reason based on the axiom that the universe is a
+        random, infinite system, spawned from a lack of <em>judgement</em>
+        concludes with what I interpret to be sound reasoning for the
+        existence of judgement at the creation of the universe. After all,
+        with a gravitational constant slightly higher would allow for all of
+        the universe to collapse into a singularity, and slightly lower would
+        allow for all of the universe to dissipate into nothingness with a
+        lacking attraction to pull the worlds within together.
+      </p>
+
+      <p>
+        Ergo, it is my reasoning that in the world in which we live there are
+        two states of being: one where things are random and relative to the
+        context of Man; and another where things are <em>absolute</em> or
+        <em>eternal</em> within the context of <em>Providence</em>, such as
+        the existence of time being <em>eternal</em> from the perspective of
+        <em>Man</em>. In the world we live in&mdash;separate from the many
+        worlds that exist in the <em>mind of man</em>&mdash;there are
+        <em>absolute</em> morals that bind the world together. These morals
+        however are known not to me; as they could only be revealed by an act
+        of <em>Providence</em>. However, few men can claim to know
+        <em>Providence</em>, and often men claiming knowledge of
+        <em>Providence</em> are therefore claiming their own <em>logos</em>
+        personified. In many religions throughout the world there is a concept
+        of <em>final judgement</em> by the
+        <em>laws&mdash;or morals&mdash;of God</em> and we exist squarely in
+        the realm of the <em>laws&mdash;or morals&mdash;of Man</em>, in this
+        context, it is my position that context matters in morality.
+      </p>
+
+      <p>
+        Is it just to kill another? Likely it is not; but, then again, it
+        would often be considered moral&mdash;and just&mdash;to kill another
+        who is attempting to kill you. From this perspective the act of taking
+        a life can be both moral and immoral depending, of course, on the
+        context of the situation as a whole. It is my overall position that
+        the morality&mdash;<em>of Men</em>&mdash;is relative to
+        <em>ethos of mankind</em>; but the morality of <em>Providence</em> is
+        at minimum the subject to debate throughout the ages.
+      </p>
+
+      <p>
+        What man can claim to know what is <em>Good</em>, without claiming it
+        to be <em>Good</em> as according to him? Furthermore, what man can
+        claim to know <em>Providential Good</em>? Man&rsquo;s search for
+        <em>Goodness</em> has been ongoing for all of time, and recorded for
+        even fewer years. It will surely continue in the years to come. At the
+        end of the day, <em>hope</em> is the constant and required continued
+        <em>vigilance of man</em>. This vigilance must at all times be
+        maintained should man wish to remain living the <em>Good Life</em>.
+        Further we as a species must continue to <em>hope</em> that our fellow
+        sapiens will strive towards a <em>Good Life</em> both in the eyes of
+        <em>Man</em> and <em>Providence</em>; else they shall suffer the
+        consequences of those who hold the power to correct such inequities.
+      </p>
+    </div>
+
+    <div class="paper-downloads">
+      <p>
+        <strong>Download:</strong>
+        <a href="/papers/moral-relativism-part-i.pdf">
+          the typeset PDF (XeLaTeX, legal paper)</a>
+        &mdash; the original, as submitted.
+      </p>
+    </div>
+  </article>
+</Base>

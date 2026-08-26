@@ -1,0 +1,26 @@
+// Cloudflare Worker config, following the council pattern (gignsky/council):
+// static assets served by the Workers runtime, deployed via Cloudflare's Git
+// integration — no GitHub secrets, the dashboard runs scripts/cloudflare-build.sh.
+//
+// Like kottonmouth (and unlike assets-only council) this worker has a `main`
+// script with `run_worker_first`, so non-canonical hostnames 301 to the
+// canonical one instead of the asset layer answering on anything.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "fuckinphilosophers",
+  "compatibility_date": "2026-08-26",
+  "main": "worker/index.js",
+  "assets": {
+    "directory": "dist",
+    "binding": "ASSETS",
+    "run_worker_first": true
+  }
+  // TODO(domain): each custom-domain pattern needs its zone active in the
+  // Cloudflare account BEFORE the first deploy, or `wrangler deploy` fails.
+  // Purchase the domain through Cloudflare Registrar, then uncomment:
+  // ,
+  // "routes": [
+  //   { "pattern": "fuckinphilosophers.com", "custom_domain": true },
+  //   { "pattern": "www.fuckinphilosophers.com", "custom_domain": true }
+  // ]
+}

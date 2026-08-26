@@ -1,0 +1,46 @@
+name: Cloudflare build script check
+
+# Validates scripts/cloudflare-build.sh — the script Cloudflare's dashboard
+# project runs as its Build command — without needing Cloudflare
+# credentials. Confirms the same two things Cloudflare's own build needs to
+# find: wrangler.jsonc at the repo root, and a populated dist/ directory
+# matching its assets.directory after the build command runs.
+#
+# Runs on every PR into main (catches e.g. an Astro upgrade breaking the
+# build) and can also be run manually to debug a Cloudflare build failure:
+# run this first to rule out the build script itself before checking
+# dashboard project settings (Root directory, Build command, Deploy
+# command).
+#
+# Lifted from gignsky/kottonmouth (itself from gignsky/council) unchanged —
+# same Astro build into dist/, same worker entry point for
+# `npx wrangler deploy`.
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  reproduce-cloudflare-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Run the Cloudflare build command
+        run: bash scripts/cloudflare-build.sh
+
+      - name: Verify wrangler.jsonc + dist/ are in place
+        run: |
+          test -f wrangler.jsonc
+          test -f worker/index.js
+          test -d dist
+          test -f dist/index.html
+          echo "OK: wrangler.jsonc, worker/index.js, and dist/ are present, matching what Cloudflare's build needs."

@@ -1,0 +1,305 @@
+name: Screenshot pages
+
+# Builds the site, screenshots every page it produces, and publishes the
+# images into the PR conversation so reviewers can see the rendered result
+# without checking the branch out locally. Pages whose rendered HTML
+# differs from the base branch (built the same way, from a worktree) —
+# additions included — are listed first in their own "changed" section,
+# pre-expanded, so what the PR touches is easy to confirm at a glance.
+#
+# Lifted from gignsky/kottonmouth (itself from gignsky/council) unchanged —
+# this site is the same Astro build (npm ci && npm run build -> dist/).
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, closed]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: screenshot-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  screenshot:
+    if: >-
+      github.event_name != 'pull_request' ||
+      (github.event.action != 'closed' &&
+       github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Build the site
+        run: |
+          npm ci
+          npm run build
+
+      - name: Hash base-branch pages
+        # Build the PR's base branch the same way and hash the pages it
+        # produces; the comment step uses this to mark pages that are new or
+        # changed in this PR (Astro's static output is deterministic, and a
+        # CSS/asset change alters the hashed asset URLs inside the HTML, so
+        # an HTML-content hash catches styling changes too). Best-effort: if
+        # the base fails to build, the comment simply skips the "changed
+        # pages" section.
+        id: base_pages
+        if: github.event_name == 'pull_request'
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          BASE_REF="${{ github.event.pull_request.base.ref }}"
+          git fetch -q origin "$BASE_REF"
+          git worktree add /tmp/base-site "origin/$BASE_REF"
+          (cd /tmp/base-site && npm ci && npm run build)
+          (cd /tmp/base-site/dist && find . -type f -name '*.html' -print0 | xargs -0 sha256sum) \
+            > "$GITHUB_WORKSPACE/base-pages.txt"
+          git worktree remove --force /tmp/base-site
+
+      - name: Install screenshot tooling
+        working-directory: scripts/screenshot
+        run: npm install
+
+      - name: Install Playwright's Chromium
+        working-directory: scripts/screenshot
+        run: npx playwright install --with-deps chromium
+
+      - name: Serve the built site
+        run: |
+          python3 -m http.server 8080 --directory dist &
+          echo $! > server.pid
+          for i in $(seq 1 20); do
+            curl -sf http://localhost:8080/ > /dev/null && break
+            sleep 0.5
+          done
+
+      - name: Capture screenshots
+        working-directory: scripts/screenshot
+        run: node screenshot.mjs
+        env:
+          SITE_DIR: ${{ github.workspace }}/dist
+          OUT_DIR: ${{ github.workspace }}/screenshots
+          BASE_URL: http://localhost:8080
+
+      - name: Stop the local server
+        if: always()
+        run: kill "$(cat server.pid)" 2>/dev/null || true
+
+      - name: Upload screenshots as an artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: page-screenshots
+          path: screenshots
+
+      - name: Publish screenshots to a custom ref
+        id: publish
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          # Optional: a PUBLIC repo to host the screenshots so they render
+          # inline in the PR comment even though this repo is private
+          # (GitHub's camo proxy fetches images anonymously, so private raw
+          # URLs 404 — and the contents API's tokened download_urls expire
+          # within minutes, so they break too; a public host is the only
+          # durable option). One-time setup: create a public repo (e.g.
+          # <owner>/<repo>-screenshots), then set repository variable
+          # SCREENSHOTS_REPO to its "owner/name" and repository secret
+          # SCREENSHOTS_TOKEN to a fine-grained PAT with contents
+          # read/write on that repo. Unset, screenshots stay in this repo
+          # and the comment falls back to links.
+          ASSETS_REPO: ${{ vars.SCREENSHOTS_REPO || '' }}
+          ASSETS_TOKEN: ${{ secrets.SCREENSHOTS_TOKEN || '' }}
+        run: |
+          set -euo pipefail
+          # Push to a custom ref (not refs/heads/*, not refs/tags/*) so no
+          # GitHub push webhook fires — Cloudflare's Git integration never
+          # sees it and won't kick off a (failing) preview build. The commit
+          # stays reachable via this ref, so the raw.githubusercontent.com
+          # URLs in the PR comment (keyed by SHA below) keep serving.
+          if [ -n "$ASSETS_REPO" ] && [ -n "$ASSETS_TOKEN" ]; then
+            TARGET_REPO="$ASSETS_REPO"
+            PUSH_TOKEN="$ASSETS_TOKEN"
+            # Namespace by source repo so one assets repo can serve several.
+            REF="refs/screenshots/${GITHUB_REPOSITORY#*/}/pr-${PR_NUMBER}"
+            echo "assets=true" >> "$GITHUB_OUTPUT"
+          else
+            TARGET_REPO="$GITHUB_REPOSITORY"
+            PUSH_TOKEN="$GH_TOKEN"
+            REF="refs/screenshots/pr-${PR_NUMBER}"
+            echo "assets=false" >> "$GITHUB_OUTPUT"
+          fi
+
+          rm -rf /tmp/screenshot-branch
+          mkdir -p /tmp/screenshot-branch
+          cd /tmp/screenshot-branch
+          git init -q
+          git checkout -q -b screenshots
+          cp "$GITHUB_WORKSPACE"/screenshots/*.png .
+          cp "$GITHUB_WORKSPACE"/screenshots/manifest.json .
+          git add -A
+          git -c user.name="github-actions[bot]" \
+              -c user.email="github-actions[bot]@users.noreply.github.com" \
+              commit -q -m "Screenshots for ${GITHUB_REPOSITORY} PR #${PR_NUMBER} (${GITHUB_SHA})"
+          git remote add origin "https://x-access-token:${PUSH_TOKEN}@github.com/${TARGET_REPO}.git"
+          git push -q --force origin "HEAD:${REF}"
+          echo "ref=$REF" >> "$GITHUB_OUTPUT"
+          echo "repo=$TARGET_REPO" >> "$GITHUB_OUTPUT"
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      - name: Comment on the PR
+        if: github.event_name == 'pull_request'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require("fs");
+            const path = require("path");
+            const crypto = require("crypto");
+            const commitSha = "${{ steps.publish.outputs.sha }}";
+            const shotRepo = "${{ steps.publish.outputs.repo }}";
+            const assetsMode = "${{ steps.publish.outputs.assets }}" === "true";
+            const manifest = JSON.parse(
+              fs.readFileSync(path.join("screenshots", "manifest.json"), "utf8"),
+            );
+            const { owner, repo } = context.repo;
+
+            // Inline `![...]` images only render when GitHub's image proxy
+            // (camo) can fetch the URL anonymously: true for raw URLs on a
+            // public repo — this repo if it's public, or the public
+            // SCREENSHOTS_REPO the publish step pushed to (assetsMode).
+            // On a private repo with no assets repo, fall back to blob-page
+            // links (those render for any signed-in viewer with access).
+            // Don't bother with the contents API's tokened download_urls:
+            // the tokens expire within minutes, leaving broken images.
+            const { data: repoData } = await github.rest.repos.get({ owner, repo });
+            const isPrivate = repoData.private;
+            const canInline = assetsMode || !isPrivate;
+
+            // Hashes of the pages the base branch produces (from the Hash
+            // base-branch pages step; `sha256sum` lines like "<hash>  ./rel").
+            // Same file→URL mapping as screenshot.mjs. A page is "changed" if
+            // it's missing from the base build or its HTML hash differs. If
+            // the base list is missing (base failed to build), change
+            // detection is skipped.
+            const toUrlPath = (rel) => {
+              if (rel === "index.html") return "/";
+              if (rel.endsWith("/index.html")) return "/" + rel.slice(0, -"index.html".length);
+              return "/" + rel;
+            };
+            const toRel = (urlPath) => {
+              if (urlPath === "/") return "index.html";
+              if (urlPath.endsWith("/")) return urlPath.slice(1) + "index.html";
+              return urlPath.slice(1);
+            };
+            let baseHashes = null;
+            if (fs.existsSync("base-pages.txt")) {
+              baseHashes = new Map();
+              for (const line of fs.readFileSync("base-pages.txt", "utf8").split("\n")) {
+                const m = line.match(/^([0-9a-f]{64})\s+\.\/(.+)$/);
+                if (m) baseHashes.set(toUrlPath(m[2]), m[1]);
+              }
+            }
+            const headHash = (urlPath) =>
+              crypto.createHash("sha256")
+                .update(fs.readFileSync(path.join("dist", toRel(urlPath))))
+                .digest("hex");
+            const changedPages = baseHashes
+              ? manifest.filter((p) => baseHashes.get(p.urlPath) !== headHash(p.urlPath))
+              : [];
+            const isNew = (p) => baseHashes !== null && !baseHashes.has(p.urlPath);
+
+            const detailsFor = (page, open) => {
+              const { urlPath, file } = page;
+              const shot = canInline
+                ? `![${urlPath}](https://raw.githubusercontent.com/${shotRepo}/${commitSha}/${file})`
+                : `📎 [View the screenshot of \`${urlPath}\`](https://github.com/${shotRepo}/blob/${commitSha}/${file})`;
+              const label = isNew(page) ? `<code>${urlPath}</code> 🆕` : `<code>${urlPath}</code>`;
+              return [
+                open ? "<details open>" : "<details>",
+                `<summary>${label}</summary>`,
+                "",
+                shot,
+                "",
+                "</details>",
+                "",
+              ];
+            };
+
+            const marker = "<!-- page-screenshot-bot -->";
+            const lines = [
+              marker,
+              `## 📸 Page screenshots (${manifest.length})`,
+              "",
+            ];
+            if (!canInline) {
+              lines.push(
+                "_This repository is private, so screenshots can't render inline",
+                "(GitHub's image proxy can't fetch them); each page links to its",
+                "screenshot instead. For inline images, make the repo public, or",
+                "point the `SCREENSHOTS_REPO` variable + `SCREENSHOTS_TOKEN`",
+                "secret at a public assets repo (see `screenshot.yml`)._",
+                "",
+              );
+            }
+            if (changedPages.length > 0) {
+              // Changed pages come first, pre-expanded, so what this PR
+              // touches is visible without hunting through the full index.
+              lines.push(`### 🔄 Pages changed in this PR (${changedPages.length})`, "");
+              for (const page of changedPages) lines.push(...detailsFor(page, true));
+              lines.push("### All pages", "");
+            } else if (baseHashes) {
+              lines.push("_No rendered pages differ from the base branch._", "");
+              lines.push("### All pages", "");
+            }
+            lines.push("_Click any page to expand its screenshot._", "");
+            for (const page of manifest) {
+              // Each page is a collapsed <details> so the comment stays a short,
+              // scannable index; expanding one reveals just that screenshot.
+              lines.push(...detailsFor(page, false));
+            }
+            lines.push(`_Updated for ${context.sha}._`);
+            const body = lines.join("\n");
+
+            const { data: comments } = await github.rest.issues.listComments({
+              owner,
+              repo,
+              issue_number: context.issue.number,
+              per_page: 100,
+            });
+            const existing = comments.find((c) => c.body?.includes(marker));
+            if (existing) {
+              await github.rest.issues.updateComment({ owner, repo, comment_id: existing.id, body });
+            } else {
+              await github.rest.issues.createComment({ owner, repo, issue_number: context.issue.number, body });
+            }
+
+  cleanup:
+    if: github.event_name == 'pull_request' && github.event.action == 'closed'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Delete the screenshot ref
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Custom refs aren't resolved by `git push --delete`; delete via an
+          # explicit empty-source refspec instead. Only the in-repo ref is
+          # cleaned up: when SCREENSHOTS_REPO hosted the images, its ref is
+          # deliberately left alone so the inline images in the closed PR's
+          # comment keep rendering.
+          REF="refs/screenshots/pr-${{ github.event.pull_request.number }}"
+          git push origin ":${REF}" || echo "Nothing to clean up"

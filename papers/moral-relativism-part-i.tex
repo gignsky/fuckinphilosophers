@@ -1,0 +1,359 @@
+% !TEX program = xelatex
+\documentclass[12pt,legalpaper]{article}
+
+\usepackage[english]{babel}
+\usepackage[margin=1in]{geometry}
+
+\usepackage{fontspec}       % modern font loader; needs XeLaTeX or LuaLaTeX
+\setmainfont{ArtifexCF-Light}[
+  Path            = ../fonts/ ,   % folder holding the .otf files
+  % (relative to this .tex)
+  Extension       = .otf ,
+  UprightFont     = *      ,      % the * expands to the family name above
+  ItalicFont      = ArtifexCF-LightItalic ,
+]
+
+\usepackage{setspace}
+\usepackage{csquotes}
+\usepackage{amsmath}        % \implies
+\usepackage{amssymb}        % \therefore
+\usepackage{enumitem}       % configurable lists; gives us \label-able steps
+\usepackage{microtype}      % last; it quietly perfects the line-breaking
+
+%% ---- a numbered derivation list ------------------------------------
+%%  Every step is an \item, so its number is generated rather than typed.
+%%  A \label on a step lets any later step cite it with \ref, which means
+%%  the steps can be reordered freely and all the citations renumber
+%%  themselves on the next compile.  (latexmk runs xelatex twice, so the
+%%  references settle automatically.)
+\newlist{derivation}{enumerate}{1}
+\setlist[derivation]{
+  label      = \arabic*.,
+  ref        = \arabic*,   % what \ref prints: the bare number
+  leftmargin = 3.5em,
+  labelsep   = 1em,
+  align      = right,
+  itemsep    = 0pt,
+  parsep     = 0pt,
+  topsep     = 0.5\baselineskip,
+}
+%% right-flushed justification for a derivation step
+\newcommand{\by}[1]{\nobreak\hfill\textnormal{\small #1}}
+
+\doublespacing
+
+\begin{document}
+
+%% ---- the 10% block: name, course, section ----
+\noindent
+Maxwell Rupp \\
+PHI 240 --- Introduction to Ethics, Section \emph{B201} \\
+Professor \emph{Dr. Jared Oliphint} \\
+\today
+
+\begin{center}
+  \textbf{\large Moral Relativism: \emph{Part I}}
+\end{center}
+
+%% ============================================================
+%%  PART 1 PROMPT  --  answer every seam below in your OWN prose.
+%%  These lines are comments: the leading % keeps them out of the
+%%  PDF and out of Turnitin, so quoting the prompt here is safe.
+%%  Do NOT paste these questions into the visible essay text.
+%%  Length: 1000--2000 words (texcount excludes comments/header).
+%% ------------------------------------------------------------
+%%
+%%  [10%] MECHANICS -- name, course title, section number at the head;
+%%        free of typos; a natural paragraph break at each main point.
+%%
+%%  [ 5%] DEFINE "moral relativism".
+%%        NOT "cultures have different beliefs"  (that is just a fact)
+%%        NOT "people disagree about morality"   (that is just a fact)
+%%        Either mischaracterisation is marked down explicitly.
+%%
+%%  [20%] STATE your current beliefs about moral relativism.
+%%        Generic answers score nothing -- include detail personal to you.
+%%
+%%  [10%] Q3a. Are there moral ABSOLUTES -- constant across cultures,
+%%        binding on all individuals?
+%%
+%%  [10%] Q3b. Or are all core moral beliefs true merely RELATIVE
+%%        to one's culture?
+%%
+%%  [ 5%] Q3c. Are all values purely SUBJECTIVE?
+%%
+%%  [20%] ORIGINS of your beliefs -- what influenced them and where you
+%%        got them, all specific to your own life experience.
+%%
+%%  [20%] Explain WHY your position (not a generic one) is correct.
+%% ============================================================
+
+%% ---- the essay proper ----
+Throughout millennia, humanity has struggled with the question of
+\emph{Good}; specifically, what
+makes the difference between \emph{good} and \emph{Good}.
+Oh, what weight a single capital letter can convey.
+It is the difference between \emph{providence} and
+\emph{Providence}; the latter holding a
+divinity that the former lacks.
+This dialogue, internal to the mind of man, of 'good or not' is at
+the very heart of one's
+\emph{Ethos} throughout their life.
+It certainly has been at the heart of mine.
+
+% [ 5%] --- define "moral relativism" ---
+If the answer to the question of what makes a \emph{Good Man}
+is the same for all men, then a
+universal--or rather, \emph{eternal}--standard of morality exists.
+If, however, as the old adage goes: \emph{'context matters'}, then
+the standard of morality relies on the
+totality of one's situation, surroundings, and experiences within the
+wider world.
+In my understanding, the position that context indeed endures in
+the matter of morality could be
+best called: \textbf{Moral Relativism}.
+
+% [20%] --- my current beliefs, with detail personal to me ---
+Throughout my life \emph{faith} has been of little concern to me.
+The belief that morality is subject to context has been a
+\emph{rule of thumb}--or guiding
+principle that is true most of the time, but not to be followed
+blindly--to which I have subscribed.
+%%  [20%] ORIGINS of your beliefs -- what influenced them and where you
+%%        got them, all specific to your own life experience.
+However, within one sentence, I have contradicted myself in saying:
+that I \emph{believe} in morals
+relative to context; for \emph{belief} can be said to be synonymous
+with \emph{faith}.
+In recent years, I have come to the \emph{Revelation} that all people
+require \emph{faith}--be it
+religious, societal, or personal \emph{hopes} as to the truth in
+axioms, upon which they build their
+personal ideology (of which morality is a subset).
+
+For much of my life, I have had little use for \emph{religious faith} and
+based my personal moral compass
+on the axioms of \emph{logos} that I could myself intuit.
+This perspective allowed for a great deal of flexibility--helped by
+the context of different situations--allowing me to see
+how one act could be \emph{Good} for one person, or group of people,
+but not \emph{Good} for others.
+Moreover, throughout my recent years I have found myself asking
+questions of the world that I cannot
+reason answers to, such as: is the universe truly the spawn of random chaos?
+
+Starting from a position which lacked \emph{religious faith} I began
+to consider the chaotic nature
+of the universe which we are in.
+Upon said considerations \emph{(found below)}, I have come to a
+strange conclusion: \emph{chaos
+requires judgement}.
+
+\newpage
+\noindent Let the following propositions be defined:
+
+\begin{center}
+  \small
+  \begin{tabular}{@{}r@{\ \ $:=$\ \ }l@{}}
+    $J$ & the universe was created with \emph{judgement}\\
+    $R$ & the universe is inherently random\\
+    $C$ & all that exists--within the universe--is explained by
+    infinite chance\\
+    $I$ & the universe is an infinite system\\
+    $A$ & all things are infinite in an infinite system\\
+    $K$ & a constant can exist in an infinite system\\
+    $G$ & the gravitational constant exists in the universe\\
+  \end{tabular}
+\end{center}
+
+\noindent From these premises my reasoning proceeds, each conclusion
+following by \emph{modus ponens}:
+
+%%  [20%] ORIGINS of your beliefs -- what influenced them and where you
+%%        got them, all specific to your own life experience.
+\begin{spacing}{1}
+  \small
+  \begin{derivation}
+
+  \item \label{d:nJ-imp-R} $\lnot J \implies R$        \by{premise}
+  \item \label{d:nJ}       $\lnot J$                   \by{premise}
+  \item \label{d:R-mp}   $\therefore\ R$
+    \by{\ref{d:nJ-imp-R},\,\ref{d:nJ}}
+
+  \item \label{d:R-imp-C}  $R \implies C$        \by{premise}
+  \item \label{d:R}        $R$                   \by{\ref{d:R-mp}}
+  \item \label{d:C-mp}        $\therefore\ C$
+    \by{\ref{d:R-imp-C},\,\ref{d:R}}
+
+  \item \label{d:C-imp-I} $C \implies I$       \by{premise}
+  \item \label{d:C}       $C$                  \by{\ref{d:C-mp}}
+  \item \label{d:I-mp}     $\therefore\ I$ \by{\ref{d:C-imp-I},\,\ref{d:C}}
+
+  \item \label{d:I-imp-A}  $I \implies A$        \by{premise}
+  \item \label{d:I}        $I$                   \by{\ref{d:I-mp}}
+  \item \label{d:A-mp}        $\therefore\ A$
+    \by{\ref{d:I-imp-A},\,\ref{d:I}}
+
+  \item \label{d:A-imp-nK} $A \implies \lnot K$  \by{premise}
+  \item \label{d:A}        $A$                   \by{\ref{d:A-mp}}
+  \item \label{d:nK-mp}       $\therefore\ \lnot K$
+    \by{\ref{d:A},\,\ref{d:A-imp-nK}}
+
+    % \item \label{d:nK-imp-nG} $\lnot K \implies \lnot G$  \by{premise}
+    % \item \label{d:nK}      $\lnot K$                   \by{\ref{d:nK-mp}}
+    % \item \label{d:nG-mp}      $\therefore\ \lnot G$
+    %   \by{\ref{d:nK-imp-nG},\,\ref{d:nK}}
+
+  \item \label{d:G-imp-K}  $G \implies K$        \by{premise}
+  \item \label{d:G}        $G$                   \by{premise}
+  \item \label{d:K-mp}     $\therefore\ K \quad \bot$
+    \by{\ref{d:G-imp-K},\,\ref{d:G};\ contradicts \ref{d:nK-mp}}
+
+  \item \label{d:K-imp-nA} $K \implies \lnot A$  \by{premise}
+  \item \label{d:K}        $K$                   \by{\ref{d:K-mp}}
+  \item \label{d:nA-mp}       $\therefore\ \lnot A$
+    \by{\ref{d:K-imp-nA},\,\ref{d:K}}
+
+  \item \label{d:nA-imp-nI} $\lnot A \implies \lnot I$        \by{premise}
+  \item \label{d:nA}       $\lnot A$                   \by{\ref{d:nA-mp}}
+  \item \label{d:nI-mp}     $\therefore\ \lnot I \quad \bot$
+    \by{\ref{d:nA-imp-nI},\,\ref{d:nA};\ contradicts \ref{d:I}}
+
+  \item \label{d:nI-imp-nC} $\lnot I \implies \lnot C$ \by{premise}
+  \item \label{d:nI} $\lnot I \quad \bot$
+    \by{\ref{d:nI-mp};\ contradicts \ref{d:I-mp}}
+  \item \label{d:nC-mp} $\therefore\ \lnot C$
+    \by{\ref{d:nI-imp-nC},\,\ref{d:nI};\
+    contradicts \ref{d:C-mp}}
+
+  \item \label{d:nC-imp-nR} $\lnot C \implies \lnot R$ \by{premise}
+  \item \label{d:nC} $\lnot C \quad \bot$
+    \by{\ref{d:nC-mp};\ contradicts \ref{d:C-mp}}
+  \item \label{d:nR-mp} $\therefore\ \lnot R \quad \bot$
+    \by{\ref{d:nC-imp-nR},\,\ref{d:nC};\ contradicts \ref{d:R-mp}}
+
+  \item \label{d:nR-imp-J} $\lnot R \implies J$ \by{premise}
+  \item \label{d:nR} $\lnot R \quad \bot$
+    \by{\ref{d:nR-mp};\ contradicts \ref{d:R-mp}}
+  \item \label{d:J} $\therefore\ J \quad \bot$
+    \by{\ref{d:nR-imp-J},\,\ref{d:nR};\
+    contradicts \ref{d:nJ}}
+
+    % \item \label{d:J-imp-nR} $J \implies \lnot R$     \by{\ref{d:nJ-imp-R}}
+    % \item \label{d:J}       $J \quad \bot$
+    %   \by{\ref{d:J-mp};\ contradicts \ref{d:nJ}}
+    % \item \label{d:nR-mp} $\therefore\ \lnot R \quad \bot$
+    %   \by{\ref{d:J-imp-nR},\,\ref{d:J};\ contradicts \ref{d:R}}
+
+    % \item \label{d:nR-mp}      $\therefore\ \lnot R$
+    %   \by{\ref{d:J-imp-nR},\,\ref{d:J}}
+    % \item \label{d:nR-imp-nC} $\lnot R \implies \lnot C$  \by{\ref{d:R-imp-C}}
+    % \item \label{d:nR}      $\lnot R$                   \by{\ref{d:nR-mp}}
+    % \item \label{d:nC-mp}      $\therefore\ \lnot C$
+    %   \by{\ref{d:nR-imp-nC},\,\ref{d:nR}}
+    % \item \label{d:nC-imp-nI} $\lnot C \implies \lnot I$ \by{\ref{d:C-imp-I}}
+    % \item \label{d:nC}      $\lnot C$                   \by{\ref{d:nC-mp}}
+    % \item \label{d:nI-mp}      $\therefore\ \lnot I$
+    %   \by{\ref{d:nC-imp-nI},\,\ref{d:nC}}
+    % \item \label{d:nI-imp-nA} $\lnot I \implies \lnot A$  \by{\ref{d:I-imp-A}}
+    % \item \label{d:nI3}      $\lnot I$                   \by{\ref{d:nI-mp}}
+    % \item \label{d:nA-mp}     $\therefore\ \lnot A$
+    %   \by{\ref{d:nI-imp-nA},\,\ref{d:nI3}}
+    % \item \label{d:nA-imp-K} $\lnot A \implies K$  \by{\ref{d:A-imp-nK}}
+    % \item \label{d:nA}      $\lnot A$                   \by{\ref{d:nA-mp}}
+    % \item \label{d:K2-mp}    $\therefore\ K$
+    %   \by{\ref{d:nA-imp-K},\,\ref{d:nA}}
+    % \item \label{d:K-imp-G} $K \implies G$ \by{premise}
+    % \item \label{d:K2} $K$ \by{\ref{d:K2-mp}}
+    % \item \label{d:G2-mp} $\therefore G$ \by{\ref{d:K-imp-G},\,\ref{d:K2}}
+    % \item \label{d:}
+  \end{derivation}
+\end{spacing}
+
+\begin{center}
+  * * *
+\end{center}
+
+The above chain of logic is an example of \emph{reductio ad
+absurdum}, wherein if all the premises
+contained are found to be sound, then the initial premise that the universe
+was created with a lack of
+\emph{judgement}: is false by deduction.
+This logical chain leads me to the belief that the universe was
+created with \emph{judgement} and lacks randomness, or rather, is not
+entirely random.
+Obviously, I found this to be quite a shock; that my own ability to
+reason based on the axiom
+that the universe is a random, infinite system, spawned from a lack
+of \emph{judgement} concludes with what I
+interpret to be sound
+reasoning for the existence of judgement at the creation of the universe.
+After all, with a gravitational constant slightly higher would allow
+for all of the universe
+to collapse into a singularity, and slightly lower would allow for
+all of the universe to
+dissipate into nothingness with a lacking attraction to pull the
+worlds within together.
+
+Ergo, it is my reasoning that in the world in which we live
+there are two states of
+being:
+one where things are random and relative to the context of Man; and
+another where things are
+\emph{absolute} or \emph{eternal} within the context of
+\emph{Providence}, such as the existence of
+time being \emph{eternal} from the perspective of \emph{Man}.
+%%  [10%] Q3a. Are there moral ABSOLUTES -- constant across cultures,
+%%        binding on all individuals?
+In the world we live in--separate from the many worlds that exist in
+the \emph{mind of
+man}--there are \emph{absolute} morals that bind the world together.
+These morals however are known not to me; as they could only be
+revealed by an act of
+\emph{Providence}.
+%%  [10%] Q3b. Or are all core moral beliefs true merely RELATIVE
+%%        to one's culture?
+However, few men can claim to know \emph{Providence}, and often
+men claiming knowledge
+of \emph{Providence} are therefore claiming their own \emph{logos} personified.
+In many religions throughout the world there is a concept of
+\emph{final judgement} by the
+\emph{laws--or morals--of God} and we exist squarely in the realm of
+the \emph{laws--or
+morals--of Man}, in this context, it is my position that context
+matters in morality.
+
+Is it just to kill another? Likely it is not; but, then again,
+it would often be
+considered moral--and just--to kill another who is attempting to kill you.
+From this perspective the act of taking a life can be both moral and
+immoral depending, of course,
+on the context of the situation as a whole.
+%%  [ 5%] Q3c. Are all values purely SUBJECTIVE?
+%%
+It is my overall position that the morality--\emph{of Men}--is
+relative to \emph{ethos of mankind}; but the morality of
+\emph{Providence} is at minimum the subject to debate throughout the ages.
+
+%%  [20%] Explain WHY your position (not a generic one) is correct.
+What man can claim to know what is \emph{Good}, without
+claiming it to be \emph{Good}
+as according to him?
+Furthermore, what man can claim to know \emph{Providential Good}?
+Man's search for \emph{Goodness} has been ongoing for all of time,
+and recorded for even fewer
+years.
+It will surely continue in the years to come.
+At the end of the day, \emph{hope} is the constant and required
+continued \emph{vigilance of
+man}.
+This vigilance must at all times be maintained should man wish to
+remain living the \emph{Good
+Life}.
+Further we as a species must continue to \emph{hope} that our fellow sapiens
+will strive towards a
+\emph{Good Life} both in the eyes of \emph{Man} and
+\emph{Providence}; else they shall suffer the
+consequences of those who hold the power to correct such inequities.
+
+\end{document}
